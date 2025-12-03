@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parts Sales Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .input-field {
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+        .input-field:focus {
+            border-color: #1e40af;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Password Protection -->
+        <div id="loginScreen" class="glass-effect rounded-2xl p-8 max-w-md mx-auto">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-blue-900 mb-2">Parts Sales Tracker</h1>
+                <p class="text-gray-600">Enter password to access</p>
+            </div>
+            <div class="space-y-4">
+                <input 
+                    type="password" 
+                    id="passwordInput" 
+                    placeholder="Enter password"
+                    class="w-full input-field rounded-lg px-4 py-3 text-gray-900"
+                    onkeypress="if(event.key==='Enter') checkPassword()"
+                />
+                <button 
+                    onclick="checkPassword()"
+                    class="w-full bg-blue-900 hover:bg-blue-800 text-white px-6 py-3 rounded-lg font-bold transition-colors"
+                >
+                    Access Tracker
+                </button>
+                <p id="errorMsg" class="text-red-500 text-sm text-center hidden">Incorrect password</p>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="mainApp" class="hidden">
+            <div class="glass-effect rounded-2xl p-8 shadow-2xl">
+                <!-- Header -->
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-blue-900 mb-2">Parts Sales</h2>
+                    <p class="text-gray-600">Record parts sold to customers</p>
+                </div>
+
+                <form id="salesForm" class="space-y-6">
+                    <!-- Date and Customer -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-blue-900 mb-2">Date</label>
+                            <input type="date" id="date" required class="w-full input-field rounded-lg px-4 py-3 text-gray-900">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-blue-900 mb-2">Customer Name (Optional)</label>
+                            <input type="text" id="customerName" placeholder="Enter customer name" class="w-full input-field rounded-lg px-4 py-3 text-gray-900">
+                        </div>
+                    </div>
+
+                    <!-- Part Name -->
+                    <div>
+                        <label class="block text-sm font-semibold text-blue-900 mb-2">Part Name</label>
+                        <input type="text" id="partName" required placeholder="Enter part name" class="w-full input-field rounded-lg px-4 py-3 text-gray-900">
+                    </div>
+
+                    <!-- Quantity and Price -->
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-blue-900 mb-2">Quantity</label>
+                            <input type="number" id="quantity" required value="1" min="1" class="w-full input-field rounded-lg px-4 py-3 text-gray-900" oninput="calculateTotal()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-blue-900 mb-2">Unit Price (₦)</label>
+                            <input type="number" id="unitPrice" required value="0" min="0" class="w-full input-field rounded-lg px-4 py-3 text-gray-900" oninput="calculateTotal()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-blue-900 mb-2">Total Price (₦)</label>
+                            <input type="text" id="totalPrice" readonly class="w-full bg-gray-100 rounded-lg px-4 py-3 text-gray-900 font-bold text-lg">
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-sm font-semibold text-blue-900 mb-2">Notes (Optional)</label>
+                        <textarea id="notes" rows="2" placeholder="Any additional information..." class="w-full input-field rounded-lg px-4 py-3 text-gray-900"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white px-6 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg">
+                        Save Parts Sale
+                    </button>
+
+                    <p id="successMsg" class="text-green-600 text-center font-semibold hidden">✓ Parts sale saved successfully!</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password protection
+        const PASSWORD = "parts123"; // Change this to your password
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === PASSWORD) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                initializeApp();
+            } else {
+                document.getElementById('errorMsg').classList.remove('hidden');
+            }
+        }
+
+        function initializeApp() {
+            // Set today's date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const quantity = parseFloat(document.getElementById('quantity').value || 0);
+            const unitPrice = parseFloat(document.getElementById('unitPrice').value || 0);
+            const total = (quantity * unitPrice).toFixed(0);
+            document.getElementById('totalPrice').value = '₦' + formatMoney(total);
+        }
+
+        function formatMoney(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Form submission
+        document.getElementById('salesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Prepare data
+            const saleData = {
+                date: document.getElementById('date').value,
+                customerName: document.getElementById('customerName').value || 'Walk-in Customer',
+                partName: document.getElementById('partName').value,
+                quantity: document.getElementById('quantity').value,
+                unitPrice: document.getElementById('unitPrice').value,
+                totalPrice: (parseFloat(document.getElementById('quantity').value) * parseFloat(document.getElementById('unitPrice').value)).toFixed(0),
+                notes: document.getElementById('notes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to Google Sheets
+            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbRn6K-3GAd_-OelgqJZWziyu7YeHqwaZuPlPgiInQV8qbWNRp_QuNfdHF76fV1rfS/exec';
+            
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(saleData)
+            }).then(() => {
+                // Show success message
+                document.getElementById('successMsg').classList.remove('hidden');
+                
+                // Reset form after 2 seconds
+                setTimeout(() => {
+                    document.getElementById('salesForm').reset();
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('date').value = today;
+                    document.getElementById('quantity').value = '1';
+                    document.getElementById('unitPrice').value = '0';
+                    document.getElementById('successMsg').classList.add('hidden');
+                    calculateTotal();
+                }, 2000);
+            }).catch(err => {
+                alert('Error saving parts sale. Please try again.');
+                console.error('Error:', err);
+            });
+        });
+    </script>
+</body>
+</html>
